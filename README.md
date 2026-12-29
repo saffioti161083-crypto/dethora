@@ -1,11 +1,12 @@
-# DETHORA — Nessuno viene dimenticato
+# DETHORA — nuova homepage
 
-Prima anteprima web responsive del progetto DETHORA.
+Nuova homepage responsive ispirata al concept grafico approvato.
 
-## File
-- `index.html`: struttura della pagina
-- `styles.css`: grafica navy, azzurro e bianco
-- `app.js`: comportamento dimostrativo del modulo di ricerca
+## Pubblicazione
+1. Estrai questo ZIP sul telefono.
+2. Apri il repository GitHub `dethora`.
+3. Carica i quattro file nella cartella principale, sostituendo quelli esistenti.
+4. Conferma il commit. GitHub Pages pubblicherà automaticamente la nuova versione.
 
-## Stato e limiti
-Questo è soltanto un prototipo frontend. Non include account reali, database, ricerca di necrologi o registri, caricamento persistente di foto, messaggi, pagine commemorative salvate o dirette video. Queste funzioni richiedono un backend, protezioni, moderazione, autorizzazioni e verifiche legali prima del lancio pubblico.
+## Importante
+Questa è una versione grafica frontend. La ricerca non è ancora collegata a un archivio reale; registrazione, profili, dediche, commenti, database e dirette non sono ancora attivi. I nomi e i contenuti sono esempi dimostrativi.
