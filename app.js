@@ -1,1 +1,9 @@
-const form=document.getElementById('searchForm');const input=document.getElementById('searchInput');const message=document.getElementById('searchMessage');form.addEventListener('submit',e=>{e.preventDefault();const name=input.value.trim();message.textContent=name?`La ricerca di “${name}” sarà disponibile quando collegheremo fonti autorizzate. Questa anteprima non contiene necrologi reali.`:'Inserisci un nome e un cognome per provare la ricerca.';});
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) {
+    document.getElementById('searchInput').focus();
+    return;
+  }
+  alert('La ricerca di "' + q + '" sarà attivata quando collegheremo il database dei necrologi. Questa versione è una demo grafica.');
+});
