@@ -1,14 +1,102 @@
-<!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071a35"><title>DETHORA — Nessuno viene dimenticato</title><link rel="stylesheet" href="styles.css"></head>
-<body>
-<header class="top"><a class="brand" href="#home"><span class="mark">🕊</span> DETHORA</a><nav><a href="#ricordi">Ricordi</a><a href="#bacheca">Bacheca</a><a href="#accedi">Accedi</a></nav><a class="login" href="#accedi">Accedi</a></header>
-<main id="home">
-<section class="hero"><div class="hero-inner"><div class="eyebrow">✦ &nbsp; IL SOCIAL DELLA MEMORIA</div><h1>Nessuno viene<br><em>dimenticato.</em></h1><p>Un luogo dove ritrovare, custodire e condividere i ricordi di chi ha lasciato un segno nella nostra vita.</p><form id="searchForm" class="search"><span>⌕</span><input id="searchInput" placeholder="Cerca una persona per nome e cognome…" aria-label="Cerca una persona"><button>Cerca</button></form><small class="hint">Puoi cercare per nome, cognome o città</small><div class="stats">♡ &nbsp; Ricordi che restano <span>✧ &nbsp; Una comunità che ricorda</span></div></div><div class="glow"></div><div class="candle">🕯<small>Un pensiero<br>che rimane acceso</small></div></section>
-<section class="section" id="ricordi"><div class="heading"><div><label>MEMORIA CONDIVISA</label><h2>Ricordi che vivono</h2><p>Ogni storia merita di essere custodita.</p></div><a href="#bacheca">Scopri la bacheca →</a></div><div class="cards">
-<article><div class="portrait p1">M</div><div class="cardbody"><label>IN RICORDO DI</label><h3>Maria Rossi</h3><p>Una presenza speciale, un ricordo che continua a vivere nei cuori di chi l'ha amata.</p><div class="cardfoot">♡ 24 ricordi <a href="#profilo">Apri il ricordo →</a></div></div></article>
-<article><div class="portrait p2">G</div><div class="cardbody"><label>IN RICORDO DI</label><h3>Giovanni Bianchi</h3><p>Il suo sorriso e la sua gentilezza restano con noi.</p><div class="cardfoot">♡ 18 ricordi <a href="#profilo">Apri il ricordo →</a></div></div></article>
-<article><div class="portrait p3">A</div><div class="cardbody"><label>IN RICORDO DI</label><h3>Anna Verdi</h3><p>Ci sono persone che il tempo non può portare via.</p><div class="cardfoot">♡ 32 ricordi <a href="#profilo">Apri il ricordo →</a></div></div></article></div><small class="demo">Nomi e contenuti dimostrativi, non riferiti a persone reali.</small></section>
-<section class="quote"><b>“</b><p>Le persone non smettono di vivere<br>quando se ne vanno. Vivono nei ricordi.</p><small>DETHORA · NESSUNO VIENE DIMENTICATO</small></section>
-<section class="section" id="bacheca"><div class="heading"><div><label>LA COMUNITÀ</label><h2>La memoria è condivisione</h2><p>Un pensiero, una fotografia, una storia: ogni gesto tiene vivo un legame.</p></div></div><div class="social"><article class="post"><div class="posthead"><span class="avatar">L</span><div><b>Laura M.</b><small>Un ricordo condiviso · Esempio</small></div><span class="dots">•••</span></div><p>“Oggi ho ritrovato una vecchia fotografia. Mi ha riportato alla mente una giornata bellissima, fatta di risate e cose semplici.”</p><div class="photo">✧<small>I ricordi più belli restano con noi</small></div><div class="actions">♡ 12 <span>◯ 3 commenti</span><span>Condividi</span></div></article><aside><div class="flame">🕯</div><h3>Accendi una candela</h3><p>Dedica un piccolo gesto a una persona speciale.</p><a href="#accedi">Lascia una dedica</a><hr><small>Un gesto semplice. Un ricordo prezioso.</small></aside></div></section>
-<section class="join" id="accedi"><div class="seal">🕊</div><h2>Un ricordo alla volta.<br><em>Per sempre.</em></h2><p>Entra in DETHORA e contribuisci a custodire le storie che contano.</p><a href="mailto:contatto@dethora.it">Scopri DETHORA</a><small>Registrazione e funzioni social saranno attivate nelle prossime fasi.</small></section>
-</main><footer><b>🕊 DETHORA</b><span>Nessuno viene dimenticato.</span><small>© 2026 DETHORA · Progetto in sviluppo</small></footer><script src="app.js"></script></body></html>
+const SUPABASE_URL = "https://yceheeoyccfffjjskrip.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IQ7zqFLWTPOel4S5FWQSgg_h0knTJIw";
+
+const form = document.getElementById("searchForm");
+const input = document.getElementById("searchInput");
+
+const results = document.createElement("div");
+results.id = "searchResults";
+results.className = "search-results";
+form.insertAdjacentElement("afterend", results);
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const query = input.value.trim();
+
+  if (!query) {
+    input.focus();
+    return;
+  }
+
+  results.textContent = "Ricerca in corso...";
+
+  try {
+    const params = new URLSearchParams({
+      select: "id,nome,cognome,data_nascita,data_decesso,comune,provincia,fonte_url",
+      stato_verifica: "eq.approvato",
+      order: "data_decesso.desc"
+    });
+
+    const parole = query.split(/\s+/).filter(Boolean);
+
+    if (parole.length === 1) {
+      params.set(
+        "or",
+        `(nome.ilike.*${parole[0]}*,cognome.ilike.*${parole[0]}*,comune.ilike.*${parole[0]}*)`
+      );
+    } else {
+      params.set("nome", `ilike.*${parole[0]}*`);
+      params.set("cognome", `ilike.*${parole.slice(1).join(" ")}*`);
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/necrologi?${params.toString()}`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Errore nella comunicazione con il database.");
+    }
+
+    const records = await response.json();
+
+    results.replaceChildren();
+
+    if (records.length === 0) {
+      results.textContent = "Nessun necrologio approvato trovato.";
+      return;
+    }
+
+    const title = document.createElement("h2");
+    title.textContent = "Risultati della ricerca";
+    results.appendChild(title);
+
+    records.forEach(person => {
+      const card = document.createElement("article");
+      card.className = "result-card";
+
+      const name = document.createElement("h3");
+      name.textContent = `${person.nome || ""} ${person.cognome || ""}`.trim();
+
+      const details = document.createElement("p");
+      details.textContent = [
+        person.data_nascita ? `Nato/a: ${person.data_nascita}` : "",
+        person.data_decesso ? `Deceduto/a: ${person.data_decesso}` : "",
+        [person.comune, person.provincia].filter(Boolean).join(" (")
+      ].filter(Boolean).join(" · ");
+
+      card.append(name, details);
+
+      if (person.fonte_url) {
+        const link = document.createElement("a");
+        link.href = person.fonte_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Consulta la fonte";
+        card.appendChild(link);
+      }
+
+      results.appendChild(card);
+    });
+
+  } catch (error) {
+    results.textContent = "Non è stato possibile completare la ricerca. Riprova più tardi.";
+    console.error(error);
+  }
+});
