@@ -51,7 +51,8 @@ form.addEventListener("submit", async function (e) {
     );
 
     if (!response.ok) {
-      throw new Error("Errore nella comunicazione con il database.");
+  const errore = await response.text();
+  throw new Error(errore);
     }
 
     const records = await response.json();
@@ -96,7 +97,7 @@ form.addEventListener("submit", async function (e) {
     });
 
   } catch (error) {
-    results.textContent = "Non è stato possibile completare la ricerca. Riprova più tardi.";
+    results.textContent = "Errore Supabase: " + error.message;
     console.error(error);
   }
 });
