@@ -23,7 +23,7 @@ form.addEventListener("submit", async function (e) {
 
   try {
     const params = new URLSearchParams({
-      select: "id,nome,cognome,data_nascita,data_decesso,comune,provincia,fonte_url",
+      select: "id,nome,sigillo,data_nascita,data_decesso,comune,provincia,fonte_url",
       stato_verifica: "eq.approvato",
       order: "data_decesso.desc"
     });
@@ -33,15 +33,15 @@ form.addEventListener("submit", async function (e) {
     if (parole.length === 1) {
       params.set(
         "or",
-        `(nome.ilike.*${parole[0]}*,cognome.ilike.*${parole[0]}*,comune.ilike.*${parole[0]}*)`
+        `(nome.ilike.*${parole[0]}*,sigillo.ilike.*${parole[0]}*,comune.ilike.*${parole[0]}*)`
       );
     } else {
       params.set("nome", `ilike.*${parole[0]}*`);
-      params.set("cognome", `ilike.*${parole.slice(1).join(" ")}*`);
+      params.set("sigillo", `ilike.*${parole.slice(1).join(" ")}*`);
     }
 
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/necrologi?${params.toString()}`,
+      `${SUPABASE_URL}/rest/v1/necrologo?${params.toString()}`,
       {
         headers: {
           apikey: SUPABASE_KEY,
@@ -51,8 +51,8 @@ form.addEventListener("submit", async function (e) {
     );
 
     if (!response.ok) {
-  const errore = await response.text();
-  throw new Error(errore);
+      const errore = await response.text();
+      throw new Error(errore);
     }
 
     const records = await response.json();
@@ -73,13 +73,15 @@ form.addEventListener("submit", async function (e) {
       card.className = "result-card";
 
       const name = document.createElement("h3");
-      name.textContent = `${person.nome || ""} ${person.cognome || ""}`.trim();
+      name.textContent =
+        `${person.nome || ""} ${person.sigillo || ""}`.trim();
 
       const details = document.createElement("p");
+
       details.textContent = [
         person.data_nascita ? `Nato/a: ${person.data_nascita}` : "",
         person.data_decesso ? `Deceduto/a: ${person.data_decesso}` : "",
-        [person.comune, person.provincia].filter(Boolean).join(" (")
+        [person.comune, person.provincia].filter(Boolean).join(" - ")
       ].filter(Boolean).join(" · ");
 
       card.append(name, details);
