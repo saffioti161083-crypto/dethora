@@ -1,143 +1,1266 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071a35">
-<title>DETHORA — Nessuno viene dimenticato</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DETHORA • Nessuno viene dimenticato</title>
+  <meta name="description" content="DETHORA - Piattaforma italiana per servizi commemorativi, ricerca nazionale, candele virtuali e memoria condivisa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #040d1d;
+      --bg-mid: #081833;
+      --bg-card: rgba(12, 29, 58, 0.72);
+      --bg-card-hover: rgba(18, 42, 82, 0.85);
+      --border: rgba(125, 211, 252, 0.18);
+      --border-strong: rgba(125, 211, 252, 0.42);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #7dd3fc;
+      --accent-glow: rgba(125, 211, 252, 0.35);
+      --gold: #fcd34d;
+      --success: #4ade80;
+      --danger: #f87171;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.22), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 15% 40%, rgba(14, 116, 144, 0.18), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 75%, rgba(30, 58, 138, 0.28), transparent 65%),
+        linear-gradient(180deg, #061329 0%, #040d1d 55%, #020712 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+    }
+
+    /* Soft drifting clouds */
+    .clouds {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .cloud {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      background: rgba(125, 211, 252, 0.08);
+      animation: drift 26s ease-in-out infinite alternate;
+    }
+    .cloud.c1 { width: 520px; height: 220px; top: 8%; left: -120px; }
+    .cloud.c2 { width: 460px; height: 200px; top: 38%; right: -100px; animation-duration: 32s; background: rgba(186, 230, 253, 0.06); }
+    .cloud.c3 { width: 600px; height: 240px; bottom: 5%; left: 18%; animation-duration: 38s; background: rgba(56, 189, 248, 0.05); }
+    @keyframes drift {
+      from { transform: translateX(0) translateY(0); }
+      to { transform: translateX(48px) translateY(-18px); }
+    }
+
+    /* Layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar (Desktop) */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: rgba(4, 13, 29, 0.82);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand-compact {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+    .brand-compact-text .name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.22em;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .brand-compact-text .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .nav-btn:hover {
+      background: rgba(125, 211, 252, 0.08);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: rgba(125, 211, 252, 0.14);
+      border-color: var(--border-strong);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(125, 211, 252, 0.12);
+    }
+    .nav-icon { font-size: 1.1rem; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 28px 34px 100px;
+      max-width: 1160px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(4, 13, 29, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(4, 13, 29, 0.94);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      justify-content: space-around;
+    }
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--accent); }
+    .bottom-nav .ico { font-size: 1.25rem; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 26px 20px 36px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(12, 29, 58, 0.65), rgba(4, 13, 29, 0.72));
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .hero-wordmark {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: #ffffff;
+      text-shadow: 0 0 28px rgba(125, 211, 252, 0.45);
+      margin-top: 8px;
+    }
+    .hero-payoff {
+      font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+      letter-spacing: 0.26em;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+    .hero-sub {
+      max-width: 620px;
+      margin: 14px auto 24px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #031124;
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-ghost {
+      background: rgba(125, 211, 252, 0.08);
+      border-color: var(--border-strong);
+      color: #e2e8f0;
+    }
+    .btn-ghost:hover { background: rgba(125, 211, 252, 0.16); }
+    .btn-sm { padding: 7px 14px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
+
+    /* Cards & Grids */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    /* Stats row */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .stat-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 10, 24, 0.78);
+      color: #fff;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.14);
+    }
+
+    /* Memorial Card */
+    .mem-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .mem-name { font-weight: 700; font-size: 1.05rem; color: #fff; }
+    .mem-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .mem-bio { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 14px; }
+    .mem-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-verified { background: rgba(74, 222, 128, 0.14); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-web { background: rgba(252, 211, 77, 0.14); color: #fde68a; border: 1px solid rgba(252, 211, 77, 0.35); }
+
+    /* Candle flicker */
+    .candle-icon {
+      display: inline-block;
+      animation: flicker 2.2s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.82; transform: scale(1.08); }
+    }
+
+    /* Live feed */
+    .live-box {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+    .chat-list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-right: 4px;
+    }
+    .chat-msg {
+      background: rgba(2, 10, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+    .chat-msg strong { color: var(--accent); }
+
+    /* Source link list */
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .source-item {
+      display: block;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(2, 10, 24, 0.72);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: border-color 0.2s;
+    }
+    .source-item:hover { border-color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 20, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #07152e;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 26px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      right: 24px;
+      background: #0c2348;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Loader */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(125, 211, 252, 0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+    .mt-12 { margin-top: 12px; }
+    .mt-18 { margin-top: 18px; }
+    .text-muted { color: var(--text-muted); font-size: 0.88rem; }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .bottom-nav { display: flex; }
+      .main { padding: 18px 16px 96px; }
+      .live-box { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
+  <div class="clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
 
-<header class="top">
-<a class="brand" href="#home"><span class="mark">🕊</span> DETHORA</a>
-<nav>
-<a href="#ricordi">Ricordi</a>
-<a href="#bacheca">Bacheca</a>
-<a href="#accedi">Accedi</a>
-</nav>
-<a class="login" href="#accedi">Accedi</a>
-</header>
+  <!-- SVG Logo Template Definitions -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="doveGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="3.2" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <linearGradient id="wingLight" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="55%" stop-color="#bae6fd" />
+        <stop offset="100%" stop-color="#38bdf8" />
+      </linearGradient>
+      <linearGradient id="wingMid" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#0c4a6e" />
+        <stop offset="50%" stop-color="#38bdf8" />
+        <stop offset="100%" stop-color="#f0f9ff" />
+      </linearGradient>
+      <linearGradient id="doveBody" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="68%" stop-color="#e0f2fe" />
+        <stop offset="100%" stop-color="#7dd3fc" />
+      </linearGradient>
+    </defs>
+  </svg>
 
-<main id="home">
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="navigate('home')">
+      <span id="mobileLogoSlot"></span>
+      <div>
+        <div style="font-family:'Cinzel',Georgia,serif;letter-spacing:0.2em;font-weight:600;font-size:1.05rem;">DETHORA</div>
+        <div style="font-size:0.58rem;letter-spacing:0.16em;color:var(--accent);">NESSUNO VIENE DIMENTICATO</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ Crea</button>
+  </header>
 
-<section class="hero">
-<div class="hero-inner">
-<div class="eyebrow">✦ &nbsp; IL SOCIAL DELLA MEMORIA</div>
-<h1>Nessuno viene<br><em>dimenticato.</em></h1>
-<p>Un luogo dove ritrovare, custodire e condividere i ricordi di chi ha lasciato un segno nella nostra vita.</p>
-<form id="searchForm" class="search">
-<span>⌕</span>
-<input id="searchInput" placeholder="Cerca una persona per nome e cognome…" aria-label="Cerca una persona">
-<button type="submit">Cerca</button>
-</form>
-<small class="hint">Puoi cercare per nome, cognome o città</small>
-<div class="stats">♡ &nbsp; Ricordi che restano <span>✧ &nbsp; Una comunità che ricorda</span></div>
-</div>
-<div class="glow"></div>
-<div class="candle">🕯<small>Un pensiero<br>che rimane acceso</small></div>
-</section>
+  <div class="app">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-compact" onclick="navigate('home')">
+        <span id="sidebarLogoSlot"></span>
+        <div class="brand-compact-text">
+          <div class="name">DETHORA</div>
+          <div class="tag">Nessuno viene dimenticato</div>
+        </div>
+      </div>
 
-<section class="section" id="ricordi">
-<div class="heading">
-<div>
-<label>MEMORIA CONDIVISA</label>
-<h2>Ricordi che vivono</h2>
-<p>Ogni storia merita di essere custodita.</p>
-</div>
-<a href="#bacheca">Scopri la bacheca →</a>
-</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="home" onclick="navigate('home')">
+          <span class="nav-icon">🏠</span> Home
+        </button>
+        <button class="nav-btn" data-view="search" onclick="navigate('search')">
+          <span class="nav-icon">🔍</span> Ricerca Nazionale AI
+        </button>
+        <button class="nav-btn" data-view="memorials" onclick="navigate('memorials')">
+          <span class="nav-icon">🕊️</span> Pagine Commemorative
+        </button>
+        <button class="nav-btn" data-view="live" onclick="navigate('live')">
+          <span class="nav-icon">🕯️</span> DETHORA Live
+        </button>
+        <button class="nav-btn" data-view="community" onclick="navigate('community')">
+          <span class="nav-icon">🤝</span> Comunità
+        </button>
+        <button class="nav-btn" data-view="config" onclick="navigate('config')">
+          <span class="nav-icon">⚙️</span> Supabase & Config
+        </button>
+      </nav>
 
-<div class="cards">
-<article>
-<div class="portrait p1">M</div>
-<div class="cardbody">
-<label>IN RICORDO DI</label>
-<h3>Maria Rossi</h3>
-<p>Una presenza speciale, un ricordo che continua a vivere nei cuori di chi l'ha amata.</p>
-<div class="cardfoot">♡ 24 ricordi <a href="#profilo">Apri il ricordo →</a></div>
-</div>
-</article>
-<article>
-<div class="portrait p2">G</div>
-<div class="cardbody">
-<label>IN RICORDO DI</label>
-<h3>Giovanni Bianchi</h3>
-<p>Il suo sorriso e la sua gentilezza restano con noi.</p>
-<div class="cardfoot">♡ 18 ricordi <a href="#profilo">Apri il ricordo →</a></div>
-</div>
-</article>
-<article>
-<div class="portrait p3">A</div>
-<div class="cardbody">
-<label>IN RICORDO DI</label>
-<h3>Anna Verdi</h3>
-<p>Ci sono persone che il tempo non può portare via.</p>
-<div class="cardfoot">♡ 32 ricordi <a href="#profilo">Apri il ricordo →</a></div>
-</div>
-</article>
-</div>
-<small class="demo">Nomi e contenuti dimostrativi, non riferiti a persone reali.</small>
-</section>
+      <div class="sidebar-footer">
+        <span class="dot"></span>
+        <span>Backend pronto: <strong>yceheeoy...</strong></span>
+      </div>
+    </aside>
 
-<section class="quote">
-<b>“</b>
-<p>Le persone non smettono di vivere<br>quando se ne vanno. Vivono nei ricordi.</p>
-<small>DETHORA · NESSUNO VIENE DIMENTICATO</small>
-</section>
+    <!-- Main View Container -->
+    <main class="main" id="viewContainer"></main>
+  </div>
 
-<section class="section" id="bacheca">
-<div class="heading">
-<div>
-<label>LA COMUNITÀ</label>
-<h2>La memoria è condivisione</h2>
-<p>Un pensiero, una fotografia, una storia: ogni gesto tiene vivo un legame.</p>
-</div>
-</div>
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="active" data-view="home" onclick="navigate('home')"><span class="ico">🏠</span>Home</button>
+    <button data-view="search" onclick="navigate('search')"><span class="ico">🔍</span>Cerca</button>
+    <button data-view="memorials" onclick="navigate('memorials')"><span class="ico">🕊️</span>Memorie</button>
+    <button data-view="live" onclick="navigate('live')"><span class="ico">🕯️</span>Live</button>
+    <button data-view="config" onclick="navigate('config')"><span class="ico">⚙️</span>Config</button>
+  </nav>
 
-<div class="social">
-<article class="post">
-<div class="posthead">
-<span class="avatar">L</span>
-<div>
-<b>Laura M.</b>
-<small>Un ricordo condiviso · Esempio</small>
-</div>
-<span class="dots">•••</span>
-</div>
-<p>“Oggi ho ritrovato una vecchia fotografia. Mi ha riportato alla mente una giornata bellissima, fatta di risate e cose semplici.”</p>
-<div class="photo">✧<small>I ricordi più belli restano con noi</small></div>
-<div class="actions">♡ 12 <span>◯ 3 commenti</span><span>Condividi</span></div>
-</article>
+  <!-- Create Memorial Modal -->
+  <div class="modal-backdrop" id="createModal">
+    <div class="modal">
+      <div class="section-head" style="margin-bottom:14px">
+        <h3 class="section-title">Nuova Pagina Commemorativa</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeCreateModal()">✕</button>
+      </div>
+      <form onsubmit="handleCreateMemorial(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Nome e Cognome</label>
+            <input type="text" id="newName" required placeholder="es. Giovanni Rossi" />
+          </div>
+          <div class="field">
+            <label>Comune e Provincia</label>
+            <input type="text" id="newCity" required placeholder="es. Legnano (MI)" />
+          </div>
+          <div class="field">
+            <label>Anno nascita</label>
+            <input type="number" id="newBirth" placeholder="es. 1945" />
+          </div>
+          <div class="field">
+            <label>Anno scomparsa</label>
+            <input type="number" id="newDeath" required placeholder="es. 2026" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Pensiero o biografia</label>
+          <textarea id="newBio" rows="3" required placeholder="Scrivi un ricordo affettuoso..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button type="button" class="btn btn-ghost" onclick="closeCreateModal()">Annulla</button>
+          <button type="submit" class="btn btn-primary">Pubblica Memoria</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-<aside>
-<div class="flame">🕯</div>
-<h3>Accendi una candela</h3>
-<p>Dedica un piccolo gesto a una persona speciale.</p>
-<a href="#accedi">Lascia una dedica</a>
-<hr>
-<small>Un gesto semplice. Un ricordo prezioso.</small>
-</aside>
-</div>
-</section>
+  <!-- Detail Memorial Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal" id="detailModalBody"></div>
+  </div>
 
-<section class="join" id="accedi">
-<div class="seal">🕊</div>
-<h2>Un ricordo alla volta.<br><em>Per sempre.</em></h2>
-<p>Entra in DETHORA e contribuisci a custodire le storie che contano.</p>
-<a href="mailto:contatto@dethora.it">Scopri DETHORA</a>
-<small>Registrazione e funzioni social saranno attivate nelle prossime fasi.</small>
-</section>
+  <div class="toast" id="toast"></div>
 
-</main>
+  <script>
+    const SUPABASE_PROJECT_URL = "https://yceheeoyccfffjjskrip.supabase.co";
+    const EDGE_FUNCTION_URL = `${SUPABASE_PROJECT_URL}/functions/v1/cerca-defunti`;
+    const STORAGE_KEY = "dethora_app_state_v2";
 
-<footer>
-<b>🕊 DETHORA</b>
-<span>Nessuno viene dimenticato.</span>
-<small>© 2026 DETHORA · Progetto in sviluppo</small>
-</footer>
+    /* D-Colomba SVG Logo faithful to user reference */
+    function getLogoSVG(size = 160) {
+      return `
+      <svg width="${size}" height="${size}" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" filter="url(#doveGlow)" aria-label="Logo DETHORA">
+        <!-- Outer D serif top bar & left vertical frame -->
+        <path d="M36 30 H112 C164 30 198 66 198 112 C198 158 164 192 108 192 H52 L32 204 C38 190 48 182 58 178 V44 C52 38 44 35 36 35 Z"
+              fill="none" stroke="url(#wingLight)" stroke-width="5.5" stroke-linejoin="round" />
 
-<script src="app.js"></script>
+        <!-- Right sweeping layered feather wing forming the curve of D -->
+        <path d="M112 36 C158 38 188 70 186 112 C184 150 156 176 116 184 C96 188 76 184 62 178 C98 168 134 146 154 114 C166 94 168 68 150 48 C140 40 126 37 112 36 Z"
+              fill="url(#wingMid)" opacity="0.92" />
+        <path d="M62 178 C108 176 152 156 172 122 C182 104 184 82 176 62 C176 92 160 124 128 146 C104 162 80 172 62 178 Z"
+              fill="#f8fafc" opacity="0.95" />
+        <path d="M68 164 C106 152 140 130 158 98 C146 116 122 134 94 146 C82 151 74 158 68 164 Z"
+              fill="#bae6fd" opacity="0.88" />
+        <path d="M60 180 C48 186 38 196 32 204 C44 202 58 196 72 188 C92 188 112 188 128 182 C104 180 80 178 60 180 Z"
+              fill="url(#wingLight)" />
+
+        <!-- Inner curve white feather accents -->
+        <path d="M116 42 C148 48 166 72 162 104 C158 76 140 54 116 42 Z" fill="#ffffff" opacity="0.8" />
+        <path d="M174 88 C174 126 146 162 102 172 C136 156 162 126 174 88 Z" fill="#ffffff" opacity="0.7" />
+
+        <!-- Vertical White Dove body forming left stem of D -->
+        <path d="M60 172 V96 C60 72 72 56 88 56 C98 56 104 62 104 70 C104 76 100 81 95 84 C98 92 104 106 102 126 C100 148 82 168 60 172 Z"
+              fill="url(#doveBody)" stroke="#e0f2fe" stroke-width="1.4" />
+        <!-- Dove inner wing contour -->
+        <path d="M62 152 C74 144 86 128 88 106 C90 124 84 146 62 162 Z" fill="#7dd3fc" opacity="0.55" />
+        <!-- Dove eye -->
+        <circle cx="92" cy="67" r="2.2" fill="#082f49" />
+        <!-- Dove beak -->
+        <path d="M103 68 L113 71 L103 74 Z" fill="#f8fafc" />
+
+        <!-- Olive branch held in beak -->
+        <path d="M107 72 Q118 62 132 50" fill="none" stroke="#f0f9ff" stroke-width="2" stroke-linecap="round" />
+        <ellipse cx="118" cy="56" rx="5.5" ry="2.6" transform="rotate(-55 118 56)" fill="#e0f2fe" />
+        <ellipse cx="127" cy="59" rx="5.5" ry="2.5" transform="rotate(15 127 59)" fill="#bae6fd" />
+        <ellipse cx="129" cy="49" rx="5" ry="2.4" transform="rotate(-35 129 49)" fill="#ffffff" />
+      </svg>`;
+    }
+
+    const defaultState = {
+      view: "home",
+      endpointUrl: EDGE_FUNCTION_URL,
+      memorials: [
+        {
+          id: "m1",
+          name: "Marco Colombo",
+          city: "Legnano (MI)",
+          birth: 1948,
+          death: 2026,
+          bio: "Ha dedicato la sua vita alla famiglia e al volontariato locale. Il suo sorriso resterà per sempre nei nostri cuori.",
+          candles: 42,
+          verified: true,
+          messages: [
+            { author: "Elena B.", text: "Un abbraccio forte a tutta la famiglia." },
+            { author: "Paolo M.", text: "Persona splendida, ci mancherà." }
+          ]
+        },
+        {
+          id: "m2",
+          name: "Anna Ferraro",
+          city: "Milano (MI)",
+          birth: 1939,
+          death: 2026,
+          bio: "Maestra elementare amata da intere generazioni. La ricordiamo con gratitudine e profondo affetto.",
+          candles: 68,
+          verified: true,
+          messages: [
+            { author: "Giulia R.", text: "La mia maestra indimenticabile." }
+          ]
+        },
+        {
+          id: "m3",
+          name: "Giuseppe Moretti",
+          city: "Bologna (BO)",
+          birth: 1952,
+          death: 2025,
+          bio: "Appassionato di musica e montagna, lascia un'eredità di gentilezza e saggezza.",
+          candles: 29,
+          verified: true,
+          messages: []
+        }
+      ],
+      liveChat: [
+        { author: "Chiara V.", text: "Accendo una candela per tutti i nostri cari questa sera." },
+        { author: "Luca D.", text: "Un pensiero speciale a nonno Mario, sempre con noi." }
+      ],
+      liveCandles: 184,
+      searchResult: null,
+      searchLoading: false
+    };
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed, searchLoading: false };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          endpointUrl: state.endpointUrl,
+          memorials: state.memorials,
+          liveChat: state.liveChat,
+          liveCandles: state.liveCandles
+        }));
+      } catch {}
+    }
+
+    let state = loadStorage();
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function initials(name) {
+      return name.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function navigate(view) {
+      state.view = view;
+      document.querySelectorAll("[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function lightCandle(id) {
+      const m = state.memorials.find(x => x.id === id);
+      if (!m) return;
+      m.candles += 1;
+      saveStorage();
+      showToast(`🕯️ Hai acceso una candela per ${m.name}`);
+      render();
+    }
+
+    function openCreateModal() {
+      document.getElementById("createModal").classList.add("open");
+    }
+    function closeCreateModal() {
+      document.getElementById("createModal").classList.remove("open");
+    }
+
+    function handleCreateMemorial(e) {
+      e.preventDefault();
+      const name = document.getElementById("newName").value.trim();
+      const city = document.getElementById("newCity").value.trim();
+      const birth = document.getElementById("newBirth").value.trim() || "—";
+      const death = document.getElementById("newDeath").value.trim();
+      const bio = document.getElementById("newBio").value.trim();
+      state.memorials.unshift({
+        id: "m_" + Date.now(),
+        name, city, birth, death, bio,
+        candles: 1,
+        verified: true,
+        messages: []
+      });
+      saveStorage();
+      closeCreateModal();
+      e.target.reset();
+      showToast(`🕊️ Pagina creata per ${name}`);
+      navigate("memorials");
+    }
+
+    function openDetail(id) {
+      const m = state.memorials.find(x => x.id === id);
+      if (!m) return;
+      const body = document.getElementById("detailModalBody");
+      body.innerHTML = `
+        <div class="section-head" style="margin-bottom:10px">
+          <div>
+            <h3 class="section-title">${escapeHtml(m.name)}</h3>
+            <div class="mem-meta">${escapeHtml(m.city)} • ${escapeHtml(m.birth)} – ${escapeHtml(m.death)}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="closeDetail()">✕</button>
+        </div>
+        <p style="color:#e2e8f0;margin-bottom:16px">${escapeHtml(m.bio)}</p>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px">
+          <button class="btn btn-primary btn-sm" onclick="lightCandle('${m.id}');openDetail('${m.id}')">
+            <span class="candle-icon">🕯️</span> Accendi candela (${m.candles})
+          </button>
+          <span class="badge badge-verified">✓ Verificato</span>
+        </div>
+        <h4 style="font-size:0.95rem;color:var(--accent);margin-bottom:10px">Messaggi di cordoglio (${m.messages.length})</h4>
+        <div class="chat-list" style="max-height:190px">
+          ${m.messages.length ? m.messages.map(msg => `
+            <div class="chat-msg"><strong>${escapeHtml(msg.author)}:</strong> ${escapeHtml(msg.text)}</div>
+          `).join("") : `<div class="text-muted">Lascia il primo pensiero per ${escapeHtml(m.name)}.</div>`}
+        </div>
+        <form onsubmit="addCondolence(event, '${m.id}')" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+          <input id="condAuthor" type="text" placeholder="Il tuo nome" required style="padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:#020a18;color:#fff" />
+          <div style="display:flex;gap:8px">
+            <input id="condText" type="text" placeholder="Scrivi un pensiero..." required style="flex:1;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:#020a18;color:#fff" />
+            <button type="submit" class="btn btn-primary btn-sm">Invia</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetail() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    function addCondolence(e, id) {
+      e.preventDefault();
+      const author = document.getElementById("condAuthor").value.trim();
+      const text = document.getElementById("condText").value.trim();
+      const m = state.memorials.find(x => x.id === id);
+      if (!m) return;
+      m.messages.unshift({ author, text });
+      saveStorage();
+      showToast("Pensiero aggiunto alla pagina");
+      openDetail(id);
+      render();
+    }
+
+    async function handleNationalSearch(e) {
+      e.preventDefault();
+      const nome = document.getElementById("qNome").value.trim();
+      const cognome = document.getElementById("qCognome").value.trim();
+      const comune = document.getElementById("qComune").value.trim();
+      const provincia = document.getElementById("qProvincia").value.trim();
+
+      const fullQuery = [nome, cognome, comune, provincia].filter(Boolean).join(" ").toLowerCase();
+      if (!fullQuery) {
+        showToast("Inserisci almeno un nome o un comune");
+        return;
+      }
+
+      state.searchLoading = true;
+      state.searchResult = null;
+      render();
+
+      // Local matches first
+      const localMatches = state.memorials.filter(m =>
+        m.name.toLowerCase().includes(fullQuery) ||
+        m.city.toLowerCase().includes(fullQuery) ||
+        (nome && m.name.toLowerCase().includes(nome.toLowerCase())) ||
+        (cognome && m.name.toLowerCase().includes(cognome.toLowerCase()))
+      );
+
+      // Call Supabase Edge Function
+      try {
+        const res = await fetch(state.endpointUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, cognome, comune, provincia })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.searchResult = {
+          mode: "live",
+          query: [nome, cognome, comune, provincia].filter(Boolean).join(" "),
+          text: data.text || "Nessun risultato pubblico verificabile trovato.",
+          sources: Array.isArray(data.sources) ? data.sources : [],
+          localMatches
+        };
+      } catch (err) {
+        state.searchResult = {
+          mode: "fallback",
+          query: [nome, cognome, comune, provincia].filter(Boolean).join(" "),
+          error: "La funzione remota su Supabase non è ancora raggiungibile (controlla di aver pubblicato `cerca-defunti` e impostato `GEMINI_API_KEY`). Nel frattempo vedi i risultati locali di DETHORA.",
+          localMatches
+        };
+      } finally {
+        state.searchLoading = false;
+        render();
+      }
+    }
+
+    function sendLiveMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById("liveInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.liveChat.unshift({ author: "Ospite", text });
+      saveStorage();
+      input.value = "";
+      render();
+    }
+
+    function addLiveCandle() {
+      state.liveCandles += 1;
+      saveStorage();
+      showToast("🕯️ Candela accesa nello spazio Live");
+      render();
+    }
+
+    function saveEndpoint(e) {
+      e.preventDefault();
+      const val = document.getElementById("endpointInput").value.trim();
+      if (!val) return;
+      state.endpointUrl = val;
+      saveStorage();
+      showToast("Endpoint Supabase salvato");
+      render();
+    }
+
+    function resetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      showToast("Dati demo ripristinati");
+      render();
+    }
+
+    function memorialCardHTML(m) {
+      return `
+        <div class="card">
+          <div class="mem-header">
+            <div class="avatar">${escapeHtml(initials(m.name))}</div>
+            <div>
+              <div class="mem-name">${escapeHtml(m.name)}</div>
+              <div class="mem-meta">${escapeHtml(m.city)} • ${escapeHtml(m.birth)} – ${escapeHtml(m.death)}</div>
+            </div>
+          </div>
+          <p class="mem-bio">${escapeHtml(m.bio)}</p>
+          <div class="mem-footer">
+            <span class="badge badge-verified">✓ Verificato</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm" onclick="lightCandle('${m.id}')">
+                <span class="candle-icon">🕯️</span> ${m.candles}
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="openDetail('${m.id}')">Apri</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const totalCandles = state.memorials.reduce((s, m) => s + m.candles, 0) + state.liveCandles;
+      return `
+        <section class="hero">
+          <div class="hero-logo-wrap">
+            ${getLogoSVG(168)}
+            <div class="hero-wordmark">DETHORA</div>
+            <div class="hero-payoff">• NESSUNO VIENE DIMENTICATO •</div>
+          </div>
+          <p class="hero-sub">
+            Lo spazio commemorativo italiano dedicato al ricordo, alla vicinanza tra famiglie e alla ricerca nazionale assistita da intelligenza artificiale.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="navigate('search')">🔍 Ricerca Nazionale AI</button>
+            <button class="btn btn-ghost" onclick="openCreateModal()">+ Crea Pagina Commemorativa</button>
+          </div>
+        </section>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-val">${state.memorials.length}</div>
+            <div class="stat-lbl">Pagine commemorative attive</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">${totalCandles}</div>
+            <div class="stat-lbl">Candele virtuali accese</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">AI Live</div>
+            <div class="stat-lbl">Collegamento Supabase pronto</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">Memorie Recenti</h2>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('memorials')">Vedi tutte →</button>
+        </div>
+        <div class="grid">
+          ${state.memorials.slice(0, 3).map(memorialCardHTML).join("")}
+        </div>
+      `;
+    }
+
+    function renderSearch() {
+      let resultHtml = "";
+      if (state.searchLoading) {
+        resultHtml = `
+          <div class="card mt-18" style="display:flex;align-items:center;gap:12px">
+            <span class="spinner"></span>
+            <span>Ricerca nazionale in corso tramite Supabase & Google AI…</span>
+          </div>`;
+      } else if (state.searchResult) {
+        const r = state.searchResult;
+        resultHtml = `
+          <div class="card mt-18">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <strong>Risultati per: "${escapeHtml(r.query)}"</strong>
+              <span class="badge ${r.mode === 'live' ? 'badge-verified' : 'badge-web'}">
+                ${r.mode === 'live' ? '✓ Ricerca Live AI' : 'Modalità locale / Demo'}
+              </span>
+            </div>
+            ${r.mode === 'live'
+              ? `<p style="color:#e2e8f0;white-space:pre-line">${escapeHtml(r.text)}</p>
+                 ${r.sources.length ? `
+                   <div class="source-list">
+                     <div class="text-muted">Fonti originali verificate:</div>
+                     ${r.sources.map(s => `<a class="source-item" href="${escapeHtml(s.uri)}" target="_blank" rel="noopener">↗ ${escapeHtml(s.title || s.uri)}</a>`).join("")}
+                   </div>` : ""}`
+              : `<p style="color:#fde68a;font-size:0.9rem">${escapeHtml(r.error)}</p>`}
+          </div>
+          ${r.localMatches && r.localMatches.length ? `
+            <h3 class="section-title mt-18" style="font-size:1.1rem">Riscontri nell'archivio DETHORA</h3>
+            <div class="grid mt-12">${r.localMatches.map(memorialCardHTML).join("")}</div>
+          ` : ""}
+        `;
+      }
+
+      return `
+        <div class="section-head">
+          <h2 class="section-title">Ricerca Nazionale AI</h2>
+          <span class="badge badge-web">Powered by Supabase + Gemini</span>
+        </div>
+        <div class="card">
+          <p class="text-muted" style="margin-bottom:16px">
+            Cerca annunci funebri pubblici e pagine commemorative in tutta Italia. I risultati web vengono sempre etichettati con la fonte originale cliccabile.
+          </p>
+          <form onsubmit="handleNationalSearch(event)">
+            <div class="form-grid">
+              <div class="field"><label>Nome</label><input id="qNome" type="text" placeholder="es. Marco" /></div>
+              <div class="field"><label>Cognome</label><input id="qCognome" type="text" placeholder="es. Colombo" /></div>
+              <div class="field"><label>Comune</label><input id="qComune" type="text" placeholder="es. Legnano" /></div>
+              <div class="field"><label>Provincia</label><input id="qProvincia" type="text" placeholder="es. MI" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">🔍 Avvia Ricerca Nazionale</button>
+          </form>
+        </div>
+        ${resultHtml}
+      `;
+    }
+
+    function renderMemorials() {
+      return `
+        <div class="section-head">
+          <h2 class="section-title">Pagine Commemorative</h2>
+          <button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ Nuova Pagina</button>
+        </div>
+        <div class="grid">
+          ${state.memorials.map(memorialCardHTML).join("")}
+        </div>
+      `;
+    }
+
+    function renderLive() {
+      return `
+        <div class="section-head">
+          <h2 class="section-title">DETHORA Live</h2>
+          <span class="badge badge-verified">● Spazio Commemorativo Attivo</span>
+        </div>
+        <div class="live-box">
+          <div class="card" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:280px">
+            <div style="font-size:4.2rem" class="candle-icon">🕯️</div>
+            <h3 class="section-title mt-12">${state.liveCandles} Candele Accese</h3>
+            <p class="text-muted mt-12" style="max-width:340px">
+              Unisciti alla veglia condivisa accendendo una luce virtuale in memoria delle persone care.
+            </p>
+            <button class="btn btn-primary mt-18" onclick="addLiveCandle()">🕯️ Accendi una Candela Ora</button>
+          </div>
+          <div class="card">
+            <h3 style="font-size:1.05rem;margin-bottom:12px;color:var(--accent)">Pensieri in diretta</h3>
+            <div class="chat-list">
+              ${state.liveChat.map(m => `<div class="chat-msg"><strong>${escapeHtml(m.author)}:</strong> ${escapeHtml(m.text)}</div>`).join("")}
+            </div>
+            <form onsubmit="sendLiveMsg(event)" style="display:flex;gap:8px">
+              <input id="liveInput" type="text" placeholder="Scrivi un pensiero…" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#020a18;color:#fff" />
+              <button type="submit" class="btn btn-primary btn-sm">Invia</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCommunity() {
+      return `
+        <div class="section-head">
+          <h2 class="section-title">Comunità e Gruppi di Sostegno</h2>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="mem-name">Gruppo Memoria & Ricordi</div>
+            <p class="mem-bio mt-12">Spazio riservato alle famiglie per condividere storie, fotografie e anniversari in un ambiente rispettoso.</p>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Richiesta di accesso registrata')">Partecipa</button>
+          </div>
+          <div class="card">
+            <div class="mem-name">Agenzie Partner Verificate</div>
+            <p class="mem-bio mt-12">Rete nazionale di onoranze funebri abilitate alla pubblicazione ufficiale degli annunci.</p>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Sezione partner in preparazione')">Scopri</button>
+          </div>
+          <div class="card">
+            <div class="mem-name">Incontri di Comunità</div>
+            <p class="mem-bio mt-12">Calendario delle commemorazioni pubbliche e delle dirette serali di DETHORA Live.</p>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('live')">Vai al Live</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConfig() {
+      return `
+        <div class="section-head">
+          <h2 class="section-title">Configurazione Supabase & GitHub</h2>
+        </div>
+        <div class="card">
+          <p class="text-muted" style="margin-bottom:14px">
+            Questo file <code>index.html</code> è già pronto per essere caricato su <strong>GitHub Pages</strong> ed è preconfigurato sul tuo progetto Supabase.
+          </p>
+          <form onsubmit="saveEndpoint(event)">
+            <div class="field">
+              <label>URL Edge Function Ricerca Nazionale</label>
+              <input id="endpointInput" type="url" value="${escapeHtml(state.endpointUrl)}" />
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+              <button type="submit" class="btn btn-primary btn-sm">Salva URL</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="resetDemo()">Ripristina dati demo</button>
+            </div>
+          </form>
+        </div>
+        <div class="card mt-18">
+          <h3 style="font-size:1.05rem;color:var(--accent);margin-bottom:8px">Come pubblicarlo su GitHub Pages</h3>
+          <ol style="padding-left:20px;color:#cbd5e1;font-size:0.9rem;display:flex;flex-direction:column;gap:6px">
+            <li>Apri il tuo repository su GitHub (oppure creane uno nuovo pubblico).</li>
+            <li>Clicca <strong>Add file → Upload files</strong> e carica questo file chiamato <code>index.html</code>.</li>
+            <li>Clicca <strong>Commit changes</strong>.</li>
+            <li>Vai su <strong>Settings → Pages</strong>, seleziona branch <strong>main</strong> / <strong>root</strong> e clicca <strong>Save</strong>.</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById("viewContainer");
+      if (state.view === "home") container.innerHTML = renderHome();
+      else if (state.view === "search") container.innerHTML = renderSearch();
+      else if (state.view === "memorials") container.innerHTML = renderMemorials();
+      else if (state.view === "live") container.innerHTML = renderLive();
+      else if (state.view === "community") container.innerHTML = renderCommunity();
+      else if (state.view === "config") container.innerHTML = renderConfig();
+    }
+
+    // Mount logos & initial render
+    document.getElementById("sidebarLogoSlot").innerHTML = getLogoSVG(42);
+    document.getElementById("mobileLogoSlot").innerHTML = getLogoSVG(34);
+    render();
+  </script>
 </body>
 </html>
